@@ -2,7 +2,8 @@ const express = require('express');
 const cors = require('cors');
 const dotenv = require('dotenv');
 const sequelize = require('./config/database');
-const templeteRoutes = require('./routes/templeteRoutes');
+const templateRoutes = require('./routes/templateRoutes');
+const { Category, Template } = require('./models/associations');
 
 dotenv.config();
 
@@ -13,7 +14,7 @@ app.use(cors());
 app.use(express.json());
 
 // Routes
-app.use('/api/templates', templeteRoutes);
+app.use('/api/templates', templateRoutes);
 
 // Database connection and synchronization
 // sync({ alter: true }) keeps existing data and updates schema if needed. 
