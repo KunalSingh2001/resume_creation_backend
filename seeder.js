@@ -1,13 +1,18 @@
-const sequelize = require('./config/database');
-const { Category, Template } = require('./models/associations');
+const { Category, Template } = require('./models');
+const { connectDB } = require('./config/database');
+const mongoose = require('mongoose');
 
 const seedData = async () => {
     try {
-        await sequelize.sync({ force: true });
-        console.log('Database synced (force: true)');
+        await connectDB();
+        console.log('Database connected.');
+
+        await Category.deleteMany({});
+        await Template.deleteMany({});
+        console.log('Collections cleared.');
 
         // Create Categories
-        const categories = await Category.bulkCreate([
+        const categories = await Category.insertMany([
             { name: 'Creative', slug: 'creative' },
             { name: 'Professional', slug: 'professional' },
             { name: 'Modern', slug: 'modern' },
@@ -17,7 +22,7 @@ const seedData = async () => {
         console.log('Categories created');
 
         // Create Templates
-        const templates = await Template.bulkCreate([
+        await Template.insertMany([
             {
                 title: 'Creative Designer Resume',
                 slug: 'creative-designer-resume',
@@ -27,7 +32,7 @@ const seedData = async () => {
                 is_ats_friendly: false,
                 ats_score: 60,
                 experience_level: 'mid',
-                category_id: categories[0].id,
+                category_id: categories[0]._id,
                 popularity_count: 120,
                 is_active: true
             },
@@ -40,7 +45,7 @@ const seedData = async () => {
                 is_ats_friendly: true,
                 ats_score: 95,
                 experience_level: 'senior',
-                category_id: categories[1].id,
+                category_id: categories[1]._id,
                 popularity_count: 80,
                 is_active: true
             },
@@ -53,7 +58,7 @@ const seedData = async () => {
                 is_ats_friendly: true,
                 ats_score: 85,
                 experience_level: 'mid',
-                category_id: categories[2].id,
+                category_id: categories[2]._id,
                 popularity_count: 150,
                 is_active: true
             },
@@ -66,7 +71,7 @@ const seedData = async () => {
                 is_ats_friendly: true,
                 ats_score: 90,
                 experience_level: 'fresher',
-                category_id: categories[3].id,
+                category_id: categories[3]._id,
                 popularity_count: 200,
                 is_active: true
             }

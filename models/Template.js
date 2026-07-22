@@ -1,63 +1,57 @@
-const { DataTypes } = require('sequelize');
-const sequelize = require('../config/database');
+const mongoose = require('mongoose');
 
-const Template = sequelize.define('Template', {
-    id: {
-        type: DataTypes.INTEGER,
-        primaryKey: true,
-        autoIncrement: true
-    },
+const templateSchema = new mongoose.Schema({
     title: {
-        type: DataTypes.STRING,
-        allowNull: false
+        type: String,
+        required: true
     },
     slug: {
-        type: DataTypes.STRING,
-        unique: true,
-        allowNull: false
+        type: String,
+        required: true,
+        unique: true
     },
     description: {
-        type: DataTypes.TEXT,
-        allowNull: true
+        type: String,
+        default: null
     },
     thumbnail: {
-        type: DataTypes.STRING,
-        allowNull: true
+        type: String,
+        default: null
     },
     is_premium: {
-        type: DataTypes.BOOLEAN,
-        defaultValue: false
+        type: Boolean,
+        default: false
     },
     is_ats_friendly: {
-        type: DataTypes.BOOLEAN,
-        defaultValue: false
+        type: Boolean,
+        default: false
     },
     ats_score: {
-        type: DataTypes.INTEGER,
-        defaultValue: 0
+        type: Number,
+        default: 0
     },
     experience_level: {
-        type: DataTypes.ENUM('fresher', 'mid', 'senior'),
-        allowNull: true
+        type: String,
+        enum: ['fresher', 'mid', 'senior'],
+        default: null
     },
     category_id: {
-        type: DataTypes.INTEGER,
-        references: {
-            model: 'categories',
-            key: 'id'
-        }
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Category',
+        required: true
     },
     popularity_count: {
-        type: DataTypes.INTEGER,
-        defaultValue: 0
+        type: Number,
+        default: 0
     },
     is_active: {
-        type: DataTypes.BOOLEAN,
-        defaultValue: true
+        type: Boolean,
+        default: true
     }
 }, {
-    tableName: 'templates',
     timestamps: true
 });
+
+const Template = mongoose.model('Template', templateSchema);
 
 module.exports = Template;

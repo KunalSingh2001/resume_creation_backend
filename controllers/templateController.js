@@ -1,5 +1,4 @@
-const { Template, Category } = require('../models/associations');
-const { Op } = require('sequelize');
+const { Template, Category } = require('../models');
 
 exports.getAllTemplates = async (req, res) => {
     try {
@@ -16,12 +15,12 @@ exports.getAllTemplates = async (req, res) => {
 
         const parsedPage = parseInt(page);
         const parsedLimit = parseInt(limit);
-        const offset = (parsedPage - 1) * parsedLimit;
+        const skip = (parsedPage - 1) * parsedLimit;
 
         const whereClause = { is_active: true };
 
         if (search) {
-            whereClause.title = { [Op.like]: `%${search}%` };
+            whereClause.title = { $regex: search, $options: 'i' };
         }
 
         if (category_id) {
@@ -40,33 +39,28 @@ exports.getAllTemplates = async (req, res) => {
             whereClause.is_ats_friendly = is_ats_friendly === 'true';
         }
 
-        let orderClause = [['createdAt', 'DESC']];
+        let sortClause = { createdAt: -1 };
 
         if (sort === 'popular') {
-            orderClause = [['popularity_count', 'DESC']];
+            sortClause = { popularity_count: -1 };
         } else if (sort === 'ats_score') {
-            orderClause = [['ats_score', 'DESC']];
+            sortClause = { ats_score: -1 };
         } else if (sort === 'oldest') {
-            orderClause = [['createdAt', 'ASC']];
+            sortClause = { createdAt: 1 };
         }
 
-        const { count, rows } = await Template.findAndCountAll({
-            where: whereClause,
-            include: [{
-                model: Category,
-                attributes: ['id', 'name', 'slug']
-            }],
-            order: orderClause,
-            limit: parsedLimit,
-            offset: offset,
-            distinct: true
-        });
+        const count = await Template.countDocuments(whereClause);
+        const templates = await Template.find(whereClause)
+            .populate('category_id', 'id name slug')
+            .sort(sortClause)
+            .skip(skip)
+            .limit(parsedLimit);
 
         res.json({
             totalItems: count,
             totalPages: Math.ceil(count / parsedLimit),
             currentPage: parsedPage,
-            templates: rows
+            templates
         });
 
     } catch (err) {
@@ -77,15 +71,13 @@ exports.getAllTemplates = async (req, res) => {
 
 exports.getTemplateById = async (req, res) => {
     try {
-        const template = await Template.findByPk(req.params.id, {
-            include: [{ model: Category, attributes: ['id', 'name', 'slug'] }]
-        });
+        const template = await Template.findById(req.params.id)
+            .populate('category_id', 'id name slug');
 
         if (!template) {
-            return res.status(404).json({ message: 'Template not foundd' });
+            return res.status(404).json({ message: 'Template not found' });
         }
 
-        // Increment popularity count
         template.popularity_count += 1;
         await template.save();
 
@@ -96,12 +88,9 @@ exports.getTemplateById = async (req, res) => {
     }
 };
 
-
 exports.getAllCategories = async (req, res) => {
     try {
-        const categories = await Category.findAll({
-            order: [['createdAt', 'DESC']]
-        });
+        const categories = await Category.find().sort({ createdAt: -1 });
 
         res.status(200).json({
             success: true,
@@ -117,4 +106,4 @@ exports.getAllCategories = async (req, res) => {
             error: error.message
         });
     }
-};
+};

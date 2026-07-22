@@ -1,24 +1,19 @@
-const { DataTypes } = require('sequelize');
-const sequelize = require('../config/database');
+const mongoose = require('mongoose');
 
-const Category = sequelize.define('Category', {
-    id: {
-        type: DataTypes.INTEGER,
-        primaryKey: true,
-        autoIncrement: true
-    },
+const categorySchema = new mongoose.Schema({
     name: {
-        type: DataTypes.STRING,
-        allowNull: false
+        type: String,
+        required: true
     },
     slug: {
-        type: DataTypes.STRING,
-        unique: true,
-        allowNull: false
+        type: String,
+        required: true,
+        unique: true
     }
 }, {
-    tableName: 'categories',
     timestamps: true
 });
+
+const Category = mongoose.model('Category', categorySchema);
 
 module.exports = Category;
