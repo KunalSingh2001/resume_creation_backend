@@ -35,6 +35,7 @@ const loginByGoogle = async (req, res) => {
             email: email
         });
         if (!alredyExistsUser) {
+            console.log("alredyExistsUser", alredyExistsUser);
             alredyExistsUser = await User.create({
                 google_id: id,
                 email: email,
@@ -49,7 +50,6 @@ const loginByGoogle = async (req, res) => {
                 { user_id: alredyExistsUser._id }
             );
         }
-
         const token = jwt.sign(
             {
                 _id: alredyExistsUser._id,

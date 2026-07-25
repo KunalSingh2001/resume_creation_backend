@@ -150,21 +150,33 @@ exports.getResume = async (req, res) => {
 
 exports.downloadResume = async (req, res) => {
     try {
+        console.log("enter in the downloadResume");
         const resumeId = req.cookies.resumeId;
         if (!resumeId) {
             return res.status(400).json({ success: false, msg: "Resume ID not found" });
         }
         const resume = await Resume.findOne({ uuid: resumeId });
+        console.log("resume found : ", resume);
         if (!resume) {
             return res.status(202).json({ success: false, msg: "Resume not found" });
         }
-        if (!resume.user_id) {
-            return res.status(401).json({
-                success: false,
-                msg: "Login required"
-            });
-        }
+
         return res.status(200).json({ success: true, data: resume });
+    } catch (error) {
+        return res.status(500).json({ success: false, msg: "Something went wrong" });
+    }
+}
+
+exports.storeResumeActivity = async (req, res) => {
+    try {
+        const resumeId = req.cookies.resumeId;
+        const userId = req.user.userId;
+        return res.status(200).json({
+            success: true,
+            message: "Resume activity stored",
+            resumeId,
+            userId
+        });
     } catch (error) {
         return res.status(500).json({ success: false, msg: "Something went wrong" });
     }

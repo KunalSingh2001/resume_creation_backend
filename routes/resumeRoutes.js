@@ -1,11 +1,13 @@
 const express = require("express");
 const router = express.Router();
+const verifyUser = require("../middlewares/verifyUser");
 
-const { createResume, saveResume, getResume, downloadResume } = require("../controllers/resumeController");
+const { createResume, saveResume, getResume, downloadResume, storeResumeActivity } = require("../controllers/resumeController");
 
 router.post("/create", createResume);
 router.post("/save", saveResume);
 router.get("/get", getResume);
-router.get("/download", downloadResume);
+router.get("/download", verifyUser, downloadResume);
+router.get("/store-activity", verifyUser, storeResumeActivity);
 
 module.exports = router;
