@@ -75,8 +75,35 @@ const loginByGoogle = async (req, res) => {
 }
 
 
+const getCurrentUser = async (req, res) => {
+    try {
+        const userId = req?.user?._id;
+        if (!userId) {
+            return res.status(400).json({ success: false, msg: "User ID not found" });
+        }
+        const user = await User.findById(userId).select("-google_id");
+        if (!user) {
+            return res.status(404).json({ success: false, msg: "User not found" });
+        }
+        return res.status(200).json({ success: true, user: user });
+    } catch (error) {
+        console.log("error", error);
+        return res.status(500).json({ success: false, msg: "Something went wrong" });
+    }
+}
+
+const logout = async (req, res) => {
+    try {
+        res.clearCookie("token");
+        return res.status(200).json({ success: true, msg: "User logged out successfully" });
+    } catch (error) {
+        return res.status(500).json({ success: false, msg: "Something went wrong" });
+    }
+}
 
 module.exports = {
     genrateUniueUID,
-    loginByGoogle
+    loginByGoogle,
+    getCurrentUser,
+    logout
 }

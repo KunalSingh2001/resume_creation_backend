@@ -8,6 +8,6 @@ router.post("/create", createResume);
 router.post("/save", saveResume);
 router.get("/get", getResume);
 router.get("/download", verifyUser, downloadResume);
-router.get("/store-activity", verifyUser, storeResumeActivity);
+router.post("/store-activity", verifyUser, storeResumeActivity);
 
 module.exports = router;

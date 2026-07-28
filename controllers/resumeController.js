@@ -1,5 +1,5 @@
 const { v4: uuidv4 } = require("uuid");
-const Resume = require("../models/Resume");
+const { ResumeActivity, Resume, Template } = require("../models/index");
 
 exports.createResume = async (req, res) => {
     try {
@@ -43,7 +43,6 @@ exports.createResume = async (req, res) => {
 exports.saveResume = async (req, res) => {
     try {
         const resumeId = req.cookies.resumeId;
-        console.log()
         if (!resumeId) {
             return res.status(400).json({
                 success: false,
@@ -150,13 +149,11 @@ exports.getResume = async (req, res) => {
 
 exports.downloadResume = async (req, res) => {
     try {
-        console.log("enter in the downloadResume");
         const resumeId = req.cookies.resumeId;
         if (!resumeId) {
             return res.status(400).json({ success: false, msg: "Resume ID not found" });
         }
         const resume = await Resume.findOne({ uuid: resumeId });
-        console.log("resume found : ", resume);
         if (!resume) {
             return res.status(202).json({ success: false, msg: "Resume not found" });
         }
@@ -170,14 +167,39 @@ exports.downloadResume = async (req, res) => {
 exports.storeResumeActivity = async (req, res) => {
     try {
         const resumeId = req.cookies.resumeId;
-        const userId = req.user.userId;
+        const userId = req.user._id;
+        const { slug } = req.body;
+
+        let template = await Template.findOne({
+            slug: slug
+        });
+
+        const resume = await Resume.findOne({ uuid: resumeId });
+        const alredyExits = await ResumeActivity.findOne({
+            resume_id: resume._id,
+            user_id: userId,
+            template_id: template._id,
+        })
+        if (alredyExits) {
+            alredyExits.count += 1;
+            await alredyExits.save();
+        } else {
+            await ResumeActivity.create({
+                resume_id: resume._id,
+                user_id: userId,
+                template_id: template._id,
+                count: 1,
+            });
+        }
+
+
         return res.status(200).json({
             success: true,
             message: "Resume activity stored",
-            resumeId,
-            userId
         });
+
     } catch (error) {
+        console.log("error", error);
         return res.status(500).json({ success: false, msg: "Something went wrong" });
     }
 }

@@ -20,6 +20,12 @@ const ResumeActivitySchema = new mongoose.Schema(
             required: true,
         },
 
+        count: {
+            type: Number,
+            default: 1,
+            min: 1,
+        },
+
         action: {
             type: String,
             enum: ["download"],
